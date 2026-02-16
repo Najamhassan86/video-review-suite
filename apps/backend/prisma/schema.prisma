@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  COACH
+}
+
+enum VideoStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum ClipStatus {
+  QUEUED
+  RENDERING
+  READY
+  FAILED
+  RENDERING_BURNIN
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  role      Role
+  createdAt DateTime @default(now())
+
+  videosAsStudent Video[]      @relation("StudentVideos")
+  videosAsCoach   Video[]      @relation("CoachVideos")
+  annotations     Annotation[]
+  clips           Clip[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Video {
+  id              String      @id @default(cuid())
+  studentId       String
+  coachId         String?
+  storageKey      String
+  playbackUrl     String
+  originalName    String?
+  durationSeconds Float?
+  format          String?
+  status          VideoStatus @default(UPLOADED)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  student     User         @relation("StudentVideos", fields: [studentId], references: [id], onDelete: Cascade)
+  coach       User?        @relation("CoachVideos", fields: [coachId], references: [id], onDelete: SetNull)
+  annotations Annotation[]
+  clips       Clip[]
+
+  @@index([studentId])
+  @@index([coachId])
+  @@index([status])
+}
+
+model Annotation {
+  id        String   @id @default(cuid())
+  videoId   String
+  coachId   String
+  name      String
+  payload   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  coach User  @relation(fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@index([videoId])
+  @@index([coachId])
+}
+
+model Clip {
+  id               String     @id @default(cuid())
+  videoId          String
+  coachId          String
+  startSeconds     Float
+  endSeconds       Float
+  comment          String?
+  outputStorageKey String?
+  outputUrl        String?
+  status           ClipStatus @default(QUEUED)
+  errorMessage     String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  coach User  @relation(fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@index([videoId])
+  @@index([coachId])
+  @@index([status])
+}

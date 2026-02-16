@@ -1,0 +1,21 @@
+{
+  "name": "video-review-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Table Tennis Video Review & Motion Analysis Platform",
+  "scripts": {
+    "dev": "concurrently \"pnpm --filter backend dev\" \"pnpm --filter frontend dev\"",
+    "build": "pnpm --filter backend build && pnpm --filter frontend build",
+    "db:setup": "pnpm --filter backend db:migrate && pnpm --filter backend db:seed",
+    "db:reset": "pnpm --filter backend db:reset && pnpm --filter backend db:seed",
+    "test": "pnpm --filter backend test && pnpm --filter frontend test"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@10.18.2+sha512.9fb969fa749b3ade6035e0f109f0b8a60b5d08a1a87fdf72e337da90dcc93336e2280ca4e44f2358a649b83c17959e9993e777c2080879f3801e6f0d999ad3dd"
+}
